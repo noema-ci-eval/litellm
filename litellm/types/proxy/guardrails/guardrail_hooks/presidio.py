@@ -1,6 +1,4 @@
-from typing import Any, Dict, List, Optional, Union
-
-from typing_extensions import TypedDict
+from typing import Any, Dict, List, Optional, TypedDict, Union
 
 from litellm.types.guardrails import PiiEntityType
 

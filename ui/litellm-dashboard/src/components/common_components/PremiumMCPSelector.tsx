@@ -3,8 +3,8 @@ import { Text } from "@tremor/react";
 import MCPServerSelector from "../mcp_server_management/MCPServerSelector";
 
 interface PremiumMCPSelectorProps {
-  onChange: (value: { servers: string[]; accessGroups: string[] }) => void;
-  value: { servers: string[]; accessGroups: string[] };
+  onChange: (values: string[]) => void;
+  value: string[];
   accessToken: string;
   placeholder?: string;
   premiumUser?: boolean;

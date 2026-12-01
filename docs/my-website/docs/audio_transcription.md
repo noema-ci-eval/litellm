@@ -3,22 +3,13 @@ import TabItem from '@theme/TabItem';
 
 # /audio/transcriptions
 
-## Overview 
-
-| Feature | Supported | Notes | 
-|-------|-------|-------|
-| Cost Tracking | ✅ |  |
-| Logging | ✅ | works across all integrations |
-| End-user Tracking | ✅ | |
-| Fallbacks | ✅ | between supported models |
-| Loadbalancing | ✅ | between supported models |
-| Support llm providers | `openai`, `azure`, `vertex_ai`, `gemini`, `deepgram`, `groq`, `fireworks_ai` | |
+Use this to loadbalance across Azure + OpenAI. 
 
 ## Quick Start
 
 ### LiteLLM Python SDK
 
-```python showLineNumbers title="Python SDK Example"
+```python showLineNumbers
 from litellm import transcription
 import os 
 
@@ -39,7 +30,7 @@ print(f"response: {response}")
 <Tabs>
 <TabItem value="openai" label="OpenAI">
 
-```yaml showLineNumbers title="OpenAI Configuration"
+```yaml showLineNumbers
 model_list:
 - model_name: whisper
   litellm_params:
@@ -54,7 +45,7 @@ general_settings:
 </TabItem>
 <TabItem value="openai+azure" label="OpenAI + Azure">
 
-```yaml showLineNumbers title="OpenAI + Azure Configuration"
+```yaml showLineNumbers
 model_list:
 - model_name: whisper
   litellm_params:
@@ -80,7 +71,7 @@ general_settings:
 
 ### Start proxy 
 
-```bash showLineNumbers title="Start Proxy Server"
+```bash
 litellm --config /path/to/config.yaml 
 
 # RUNNING on http://0.0.0.0:8000
@@ -91,7 +82,7 @@ litellm --config /path/to/config.yaml
 <Tabs>
 <TabItem value="curl" label="Curl">
 
-```bash showLineNumbers title="Test with cURL"
+```bash
 curl --location 'http://0.0.0.0:8000/v1/audio/transcriptions' \
 --header 'Authorization: Bearer sk-1234' \
 --form 'file=@"/Users/krrishdholakia/Downloads/gettysburg.wav"' \
@@ -101,7 +92,7 @@ curl --location 'http://0.0.0.0:8000/v1/audio/transcriptions' \
 </TabItem>
 <TabItem value="openai" label="OpenAI Python SDK">
 
-```python showLineNumbers title="Test with OpenAI Python SDK"
+```python showLineNumbers
 from openai import OpenAI
 client = openai.OpenAI(
     api_key="sk-1234",
@@ -125,81 +116,3 @@ transcript = client.audio.transcriptions.create(
 - [Fireworks AI](./providers/fireworks_ai.md#audio-transcription)
 - [Groq](./providers/groq.md#speech-to-text---whisper)
 - [Deepgram](./providers/deepgram.md)
-
----
-
-## Fallbacks
-
-You can configure fallbacks for audio transcription to automatically retry with different models if the primary model fails.
-
-<Tabs>
-<TabItem value="curl" label="Curl">
-
-```bash showLineNumbers title="Test with cURL and Fallbacks"
-curl --location 'http://0.0.0.0:4000/v1/audio/transcriptions' \
---header 'Authorization: Bearer sk-1234' \
---form 'file=@"gettysburg.wav"' \
---form 'model="groq/whisper-large-v3"' \
---form 'fallbacks[]="openai/whisper-1"'
-```
-
-</TabItem>
-<TabItem value="openai" label="OpenAI Python SDK">
-
-```python showLineNumbers title="Test with OpenAI Python SDK and Fallbacks"
-from openai import OpenAI
-client = OpenAI(
-    api_key="sk-1234",
-    base_url="http://0.0.0.0:4000"
-)
-
-audio_file = open("gettysburg.wav", "rb")
-transcript = client.audio.transcriptions.create(
-    model="groq/whisper-large-v3",
-    file=audio_file,
-    extra_body={
-        "fallbacks": ["openai/whisper-1"]
-    }
-)
-```
-</TabItem>
-</Tabs>
-
-### Testing Fallbacks
-
-You can test your fallback configuration using `mock_testing_fallbacks=true` to simulate failures:
-
-<Tabs>
-<TabItem value="curl" label="Curl">
-
-```bash showLineNumbers title="Test Fallbacks with Mock Testing"
-curl --location 'http://0.0.0.0:4000/v1/audio/transcriptions' \
---header 'Authorization: Bearer sk-1234' \
---form 'file=@"gettysburg.wav"' \
---form 'model="groq/whisper-large-v3"' \
---form 'fallbacks[]="openai/whisper-1"' \
---form 'mock_testing_fallbacks=true'
-```
-
-</TabItem>
-<TabItem value="openai" label="OpenAI Python SDK">
-
-```python showLineNumbers title="Test Fallbacks with Mock Testing"
-from openai import OpenAI
-client = OpenAI(
-    api_key="sk-1234",
-    base_url="http://0.0.0.0:4000"
-)
-
-audio_file = open("gettysburg.wav", "rb")
-transcript = client.audio.transcriptions.create(
-    model="groq/whisper-large-v3",
-    file=audio_file,
-    extra_body={
-        "fallbacks": ["openai/whisper-1"],
-        "mock_testing_fallbacks": True
-    }
-)
-```
-</TabItem>
-</Tabs>

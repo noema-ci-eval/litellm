@@ -89,7 +89,7 @@ class SystemInstructions(TypedDict):
 
 class Schema(TypedDict, total=False):
     type: Literal["STRING", "INTEGER", "BOOLEAN", "NUMBER", "ARRAY", "OBJECT"]
-    format: Literal["enum", "date-time"]
+    format: str
     title: str
     description: str
     nullable: bool

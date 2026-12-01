@@ -1,6 +1,4 @@
-from typing import Any, Dict, List, Literal, Optional, Union
-
-from typing_extensions import TypedDict
+from typing import Any, Dict, List, Literal, Optional, TypedDict, Union
 
 
 class BedrockTextContent(TypedDict, total=False):

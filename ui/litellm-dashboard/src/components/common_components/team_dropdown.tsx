@@ -6,30 +6,19 @@ interface TeamDropdownProps {
   teams?: Team[] | null;
   value?: string;
   onChange?: (value: string) => void;
-  disabled?: boolean;
 }
 
-const TeamDropdown: React.FC<TeamDropdownProps> = ({ teams, value, onChange, disabled }) => {
-  console.log("disabled", disabled);
+const TeamDropdown: React.FC<TeamDropdownProps> = ({ teams, value, onChange }) => {
   return (
     <Select
       showSearch
       placeholder="Search or select a team"
       value={value}
       onChange={onChange}
-      disabled={disabled}
       filterOption={(input, option) => {
         if (!option) return false;
-        // Get team data from the option key
-        const team = teams?.find(t => t.team_id === option.key);
-        if (!team) return false;
-        
-        const searchTerm = input.toLowerCase().trim();
-        const teamAlias = (team.team_alias || '').toLowerCase();
-        const teamId = (team.team_id || '').toLowerCase();
-        
-        // Search in both team alias and team ID
-        return teamAlias.includes(searchTerm) || teamId.includes(searchTerm);
+        const teamAlias = option.children?.[0]?.props?.children || '';
+        return teamAlias.toLowerCase().includes(input.toLowerCase());
       }}
       optionFilterProp="children"
     >

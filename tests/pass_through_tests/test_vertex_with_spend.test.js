@@ -64,8 +64,7 @@ beforeAll(() => {
     loadVertexAiCredentials();
 });
 
-// Configure Jest to retry flaky tests up to 3 times (useful for 429 rate limiting)
-jest.retryTimes(3);
+
 
 describe('Vertex AI Tests', () => {
     test('should successfully generate non-streaming content with tags', async () => {

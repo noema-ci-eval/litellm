@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { uiSpendLogsCall, keyInfoV1Call, sessionSpendLogsCall, keyListCall, allEndUsersCall } from "../networking";
+import { uiSpendLogsCall, keyInfoV1Call, sessionSpendLogsCall, keyListCall } from "../networking";
 import { DataTable } from "./table";
 import { columns, LogEntry } from "./columns";
 import { Row } from "@tanstack/react-table";
@@ -29,11 +29,9 @@ import {
   TabPanels,
   TabPanel,
   Text,
-  Switch,
 } from "@tremor/react";
 import AuditLogs from "./audit_logs";
 import { getTimeRangeDisplay } from "./logs_utils";
-import { formatNumberWithCommas } from "@/utils/dataUtils";
 
 interface SpendLogsTableProps {
   accessToken: string | null;
@@ -102,15 +100,7 @@ export default function SpendLogsTable({
 
   const queryClient = useQueryClient();
 
-  const [isLiveTail, setIsLiveTail] = useState<boolean>(() => {
-    const storedValue = sessionStorage.getItem("isLiveTail");
-    // default to true if nothing is stored
-    return storedValue !== null ? JSON.parse(storedValue) : true;
-  });
-
-  useEffect(() => {
-    sessionStorage.setItem("isLiveTail", JSON.stringify(isLiveTail));
-  }, [isLiveTail]);
+  const [isLiveTail, setIsLiveTail] = useState(true); // Default to true
 
   const [selectedTimeInterval, setSelectedTimeInterval] = useState<{ value: number; unit: string }>({ 
     value: 24, 
@@ -171,13 +161,16 @@ export default function SpendLogsTable({
   const LiveTailControls = () => {
     return (
       <div className="flex items-center gap-2">
-        <span className="text-sm font-medium text-gray-900">Live Tail</span>
-        <Switch 
-          color="green"
-          checked={isLiveTail}
-          defaultChecked={true}
-          onChange={setIsLiveTail}
-        />
+        <label className="relative inline-flex items-center cursor-pointer">
+          <input
+            type="checkbox"
+            className="sr-only peer"
+            checked={isLiveTail}
+            onChange={(e) => setIsLiveTail(e.target.checked)}
+          />
+          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+          <span className="ml-2 text-sm font-medium text-gray-900">Live Tail</span>
+        </label>
       </div>
     );
   };
@@ -252,7 +245,7 @@ export default function SpendLogsTable({
       return response;
     },
     enabled: !!accessToken && !!token && !!userRole && !!userID && activeTab === "request logs",
-    refetchInterval: isLiveTail && currentPage === 1 ? 15000 : false,
+    refetchInterval: isLiveTail ? 15000 : false,
     refetchIntervalInBackground: true,
   });
 
@@ -378,7 +371,6 @@ export default function SpendLogsTable({
       
     }).map(log => ({
       ...log,
-      duration: (Date.parse(log.endTime) - Date.parse(log.startTime)) / 1000,
       onKeyHashClick: (keyHash: string) => setSelectedKeyIdInfoView(keyHash),
       onSessionClick: (sessionId: string) => {
         if (sessionId) setSelectedSessionId(sessionId);
@@ -442,27 +434,13 @@ export default function SpendLogsTable({
       searchFn: async (searchText: string) => {
         if (!accessToken) return [];
         const keyAliases = await fetchAllKeyAliases(accessToken);
-        const filtered = keyAliases.filter(alias =>
+        const filtered = keyAliases.filter(alias => 
           alias.toLowerCase().includes(searchText.toLowerCase())
         );
         return filtered.map(alias => ({
           label: alias,
           value: alias
         }));
-      }
-    },
-    {
-      name: 'End User',
-      label: 'End User',
-      isSearchable: true,
-      searchFn: async (searchText: string) => {
-        if (!accessToken) return [];
-        const data = await allEndUsersCall(accessToken);
-        const users = data?.end_users || [];
-        const filtered = users.filter((u: string) =>
-          u.toLowerCase().includes(searchText.toLowerCase())
-        );
-        return filtered.map((u: string) => ({ label: u, value: u }));
       }
     },
     {
@@ -542,7 +520,7 @@ export default function SpendLogsTable({
               </h1>
             </div>
             {selectedKeyInfo && selectedKeyIdInfoView && selectedKeyInfo.api_key === selectedKeyIdInfoView ? (
-              <KeyInfoView keyId={selectedKeyIdInfoView} keyData={selectedKeyInfo} accessToken={accessToken} userID={userID} userRole={userRole} teams={allTeams} onClose={() => setSelectedKeyIdInfoView(null)} premiumUser={premiumUser} />
+              <KeyInfoView keyId={selectedKeyIdInfoView} keyData={selectedKeyInfo} accessToken={accessToken} userID={userID} userRole={userRole} teams={allTeams} onClose={() => setSelectedKeyIdInfoView(null)} premiumUser={premiumUser}/>
             ) : selectedSessionId ? (
               <div className="bg-white rounded-lg shadow">
                 <DataTable
@@ -757,9 +735,12 @@ export default function SpendLogsTable({
                     </div>
                   </div>
                 </div>
-                {isLiveTail && currentPage === 1 && (
+                {isLiveTail && (
                   <div className="mb-4 px-4 py-2 bg-green-50 border border-greem-200 rounded-md flex items-center justify-between">
                     <div className="flex items-center gap-2">
+                      <svg className="w-4 h-4 text-green-600 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      </svg>
                       <span className="text-sm text-green-700">
                         Auto-refreshing every 15 seconds
                       </span>
@@ -929,7 +910,7 @@ export function RequestViewer({ row }: { row: Row<LogEntry> }) {
             </div>
             <div className="flex">
               <span className="font-medium w-1/3">Cost:</span>
-              <span>${formatNumberWithCommas(row.original.spend || 0, 6)}</span>
+              <span>${Number(row.original.spend || 0).toFixed(6)}</span>
             </div>
             <div className="flex">
               <span className="font-medium w-1/3">Cache Hit:</span>
@@ -954,10 +935,6 @@ export function RequestViewer({ row }: { row: Row<LogEntry> }) {
             <div className="flex">
               <span className="font-medium w-1/3">End Time:</span>
               <span>{row.original.endTime}</span>
-            </div>
-            <div className="flex">
-              <span className="font-medium w-1/3">Duration:</span>
-              <span>{row.original.duration} s.</span>
             </div>
           </div>
         </div>

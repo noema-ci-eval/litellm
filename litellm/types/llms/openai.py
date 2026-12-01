@@ -705,7 +705,6 @@ ValidUserMessageContentTypes = [
     "text",
     "image_url",
     "input_audio",
-    "audio_url",
     "document",
     "video_url",
     "file",
@@ -903,7 +902,6 @@ OpenAIImageVariationOptionalParams = Literal["n", "size", "response_format", "us
 
 OpenAIImageGenerationOptionalParams = Literal[
     "background",
-    "input_fidelity",
     "moderation",
     "n",
     "output_compression",
@@ -932,19 +930,6 @@ class ComputerToolParam(TypedDict, total=False):
 ALL_RESPONSES_API_TOOL_PARAMS = Union[ToolParam, ComputerToolParam]
 
 
-class PromptObject(TypedDict, total=False):
-    """Reference to a stored prompt template."""
-
-    id: Required[str]
-    """The unique identifier of the prompt template to use."""
-
-    variables: Optional[Dict]
-    """Variables to substitute into the prompt template."""
-
-    version: Optional[str]
-    """Optional version of the prompt template."""
-
-
 class ResponsesAPIOptionalRequestParams(TypedDict, total=False):
     """TypedDict for Optional parameters supported by the responses API."""
 
@@ -965,7 +950,6 @@ class ResponsesAPIOptionalRequestParams(TypedDict, total=False):
     top_p: Optional[float]
     truncation: Optional[Literal["auto", "disabled"]]
     user: Optional[str]
-    prompt: Optional[PromptObject]
 
 
 class ResponsesAPIRequestParams(ResponsesAPIOptionalRequestParams, total=False):
@@ -1012,7 +996,7 @@ class ResponseAPIUsage(BaseLiteLLMOpenAIResponseObject):
 
 class ResponsesAPIResponse(BaseLiteLLMOpenAIResponseObject):
     id: str
-    created_at: int
+    created_at: float
     error: Optional[dict]
     incomplete_details: Optional[IncompleteDetails]
     instructions: Optional[str]
@@ -1036,46 +1020,8 @@ class ResponsesAPIResponse(BaseLiteLLMOpenAIResponseObject):
     truncation: Optional[Literal["auto", "disabled"]]
     usage: Optional[ResponseAPIUsage]
     user: Optional[str]
-    store: Optional[bool] = None
     # Define private attributes using PrivateAttr
     _hidden_params: dict = PrivateAttr(default_factory=dict)
-
-
-# MCP Approval Types - OpenAI Compatible
-class MCPApprovalRequest(TypedDict):
-    """OpenAI-compatible MCP approval request"""
-    id: str
-    type: Literal["mcp_approval_request"]
-    arguments: str  # JSON string of tool arguments
-    name: str  # Tool name
-    server_label: str  # Server label/identifier
-
-
-class MCPApprovalResponse(TypedDict):
-    """OpenAI-compatible MCP approval response"""
-    type: Literal["mcp_approval_response"]
-    approve: bool
-    approval_request_id: str
-
-
-class MCPCall(TypedDict):
-    """OpenAI-compatible MCP call result"""
-    id: str
-    type: Literal["mcp_call"]
-    approval_request_id: Optional[str]
-    arguments: str  # JSON string of tool arguments
-    error: Optional[str]
-    name: str  # Tool name
-    output: str  # Tool execution result
-    server_label: str
-
-
-class MCPListTools(TypedDict):
-    """OpenAI-compatible MCP list tools result"""
-    id: str
-    type: Literal["mcp_list_tools"]
-    server_label: str
-    tools: List[Dict[str, Any]]  # List of available tools
 
 
 class ResponsesAPIStreamEvents(str, Enum):
@@ -1092,9 +1038,8 @@ class ResponsesAPIStreamEvents(str, Enum):
     RESPONSE_FAILED = "response.failed"
     RESPONSE_INCOMPLETE = "response.incomplete"
 
-    # Reasoning summary events
+    # Part added
     RESPONSE_PART_ADDED = "response.reasoning_summary_part.added"
-    REASONING_SUMMARY_TEXT_DELTA = "response.reasoning_summary_text.delta"
 
     # Output item events
     OUTPUT_ITEM_ADDED = "response.output_item.added"
@@ -1157,24 +1102,10 @@ class ResponseIncompleteEvent(BaseLiteLLMOpenAIResponseObject):
     response: ResponsesAPIResponse
 
 
-class ResponsePartAddedEvent(BaseLiteLLMOpenAIResponseObject):
-    type: Literal[ResponsesAPIStreamEvents.RESPONSE_PART_ADDED]
-    item_id: str
-    output_index: int
-    part: dict
-
-
-class ReasoningSummaryTextDeltaEvent(BaseLiteLLMOpenAIResponseObject):
-    type: Literal[ResponsesAPIStreamEvents.REASONING_SUMMARY_TEXT_DELTA]
-    item_id: str
-    output_index: int
-    delta: str
-
-
 class OutputItemAddedEvent(BaseLiteLLMOpenAIResponseObject):
     type: Literal[ResponsesAPIStreamEvents.OUTPUT_ITEM_ADDED]
     output_index: int
-    item: Optional[dict]
+    item: dict
 
 
 class OutputItemDoneEvent(BaseLiteLLMOpenAIResponseObject):
@@ -1311,8 +1242,6 @@ ResponsesAPIStreamingResponse = Annotated[
         ResponseCompletedEvent,
         ResponseFailedEvent,
         ResponseIncompleteEvent,
-        ResponsePartAddedEvent,
-        ReasoningSummaryTextDeltaEvent,
         OutputItemAddedEvent,
         OutputItemDoneEvent,
         ContentPartAddedEvent,

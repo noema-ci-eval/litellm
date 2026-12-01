@@ -25,9 +25,6 @@
     <a href="https://discord.gg/wuPM9dRgDw">
         <img src="https://img.shields.io/static/v1?label=Chat%20on&message=Discord&color=blue&logo=Discord&style=flat-square" alt="Discord">
     </a>
-    <a href="https://join.slack.com/share/enQtOTE0ODczMzk2Nzk4NC01YjUxNjY2YjBlYTFmNDRiZTM3NDFiYTM3MzVkODFiMDVjOGRjMmNmZTZkZTMzOWQzZGQyZWIwYjQ0MWExYmE3">
-        <img src="https://img.shields.io/static/v1?label=Chat%20on&message=Slack&color=black&logo=Slack&style=flat-square" alt="Slack">
-    </a>
 </h4>
 
 LiteLLM manages:
@@ -36,7 +33,6 @@ LiteLLM manages:
 - [Consistent output](https://docs.litellm.ai/docs/completion/output), text responses will always be available at `['choices'][0]['message']['content']`
 - Retry/fallback logic across multiple deployments (e.g. Azure/OpenAI) - [Router](https://docs.litellm.ai/docs/routing)
 - Set Budgets & Rate limits per project, api key, model [LiteLLM Proxy Server (LLM Gateway)](https://docs.litellm.ai/docs/simple_proxy)
-- [Built-in MCP (Model Context Protocol) Server Integration](examples/builtin_mcp_integration.md) - Simplified tool integration with security
 
 [**Jump to LiteLLM Proxy (LLM Gateway) Docs**](https://github.com/BerriAI/litellm?tab=readme-ov-file#openai-proxy---docs) <br>
 [**Jump to Supported LLM Providers**](https://github.com/BerriAI/litellm?tab=readme-ov-file#supported-providers-docs)
@@ -73,7 +69,7 @@ messages = [{ "content": "Hello, how are you?","role": "user"}]
 response = completion(model="openai/gpt-4o", messages=messages)
 
 # anthropic call
-response = completion(model="anthropic/claude-sonnet-4-20250514", messages=messages)
+response = completion(model="anthropic/claude-3-sonnet-20240229", messages=messages)
 print(response)
 ```
 
@@ -81,9 +77,9 @@ print(response)
 
 ```json
 {
-    "id": "chatcmpl-1214900a-6cdd-4148-b663-b5e2f642b4de",
-    "created": 1751494488,
-    "model": "claude-sonnet-4-20250514",
+    "id": "chatcmpl-565d891b-a42e-4c39-8d14-82a1f5208885",
+    "created": 1734366691,
+    "model": "claude-3-sonnet-20240229",
     "object": "chat.completion",
     "system_fingerprint": null,
     "choices": [
@@ -91,7 +87,7 @@ print(response)
             "finish_reason": "stop",
             "index": 0,
             "message": {
-                "content": "Hello! I'm doing well, thank you for asking. I'm here and ready to help with whatever you'd like to discuss or work on. How are you doing today?",
+                "content": "Hello! As an AI language model, I don't have feelings, but I'm operating properly and ready to assist you with any questions or tasks you may have. How can I help you today?",
                 "role": "assistant",
                 "tool_calls": null,
                 "function_call": null
@@ -99,9 +95,9 @@ print(response)
         }
     ],
     "usage": {
-        "completion_tokens": 39,
+        "completion_tokens": 43,
         "prompt_tokens": 13,
-        "total_tokens": 52,
+        "total_tokens": 56,
         "completion_tokens_details": null,
         "prompt_tokens_details": {
             "audio_tokens": null,
@@ -142,8 +138,8 @@ response = completion(model="openai/gpt-4o", messages=messages, stream=True)
 for part in response:
     print(part.choices[0].delta.content or "")
 
-# claude sonnet 4
-response = completion('anthropic/claude-sonnet-4-20250514', messages, stream=True)
+# claude 2
+response = completion('anthropic/claude-3-sonnet-20240229', messages, stream=True)
 for part in response:
     print(part)
 ```
@@ -152,9 +148,9 @@ for part in response:
 
 ```json
 {
-    "id": "chatcmpl-fe575c37-5004-4926-ae5e-bfbc31f356ca",
-    "created": 1751494808,
-    "model": "claude-sonnet-4-20250514",
+    "id": "chatcmpl-2be06597-eb60-4c70-9ec5-8cd2ab1b4697",
+    "created": 1734366925,
+    "model": "claude-3-sonnet-20240229",
     "object": "chat.completion.chunk",
     "system_fingerprint": null,
     "choices": [
@@ -162,7 +158,6 @@ for part in response:
             "finish_reason": null,
             "index": 0,
             "delta": {
-                "provider_specific_fields": null,
                 "content": "Hello",
                 "role": "assistant",
                 "function_call": null,
@@ -171,10 +166,7 @@ for part in response:
             },
             "logprobs": null
         }
-    ],
-    "provider_specific_fields": null,
-    "stream_options": null,
-    "citations": null
+    ]
 }
 ```
 
@@ -409,7 +401,6 @@ All these checks must pass before your PR can be merged.
 
 - [Schedule Demo 👋](https://calendly.com/d/4mp-gd3-k5k/berriai-1-1-onboarding-litellm-hosted-version)
 - [Community Discord 💭](https://discord.gg/wuPM9dRgDw)
-- [Community Slack 💭](https://join.slack.com/share/enQtOTE0ODczMzk2Nzk4NC01YjUxNjY2YjBlYTFmNDRiZTM3NDFiYTM3MzVkODFiMDVjOGRjMmNmZTZkZTMzOWQzZGQyZWIwYjQ0MWExYmE3)
 - Our numbers 📞 +1 (770) 8783-106 / ‭+1 (412) 618-6238‬
 - Our emails ✉️ ishaan@berri.ai / krrish@berri.ai
 

@@ -489,7 +489,6 @@ async def test_async_vertexai_response():
 @pytest.mark.asyncio
 async def test_async_vertexai_streaming_response():
     import random
-
     litellm._turn_on_debug()
 
     load_vertex_ai_credentials()
@@ -501,7 +500,7 @@ async def test_async_vertexai_streaming_response():
     )
     test_models = random.sample(test_models, 1)
     test_models += litellm.vertex_language_models  # always test gemini-pro
-    test_models = ["gemini-2.5-flash"]
+    test_models = ["gemini-2.5-flash-preview-05-20"]
     for model in test_models:
         if model in VERTEX_MODELS_TO_NOT_TEST or (
             "gecko" in model
@@ -1535,7 +1534,6 @@ async def test_gemini_pro_json_schema_args_sent_httpx(
 
             assert resp.model == model.split("/")[1]
 
-
 @pytest.mark.asyncio
 async def test_anthropic_message_via_anthropic_messages():
     from litellm.llms.custom_httpx.llm_http_handler import AsyncHTTPHandler
@@ -1554,30 +1552,20 @@ async def test_anthropic_message_via_anthropic_messages():
     call_2_kwargs = {}
     with patch.object(client, "post", new=httpx_response) as mock_call:
         messages = [{"role": "user", "content": "List 5 cookie recipes"}]
-        response = await litellm.anthropic_messages(
-            model="vertex_ai/claude-3-5-sonnet@20240620",
-            messages=messages,
-            max_tokens=100,
-            client=client,
-        )
+        response = await litellm.anthropic_messages(model="vertex_ai/claude-3-5-sonnet@20240620", messages=messages, max_tokens=100, client=client)
 
         print(f"response: {response}")
         assert mock_call.call_count == 1
         call_1_kwargs = mock_call.call_args.kwargs
 
     with patch.object(client, "post", new=httpx_response) as mock_call:
-        response_2 = await litellm.acompletion(
-            model="vertex_ai/claude-3-5-sonnet@20240620",
-            messages=messages,
-            max_tokens=100,
-            client=client,
-        )
+        response_2 = await litellm.acompletion(model="vertex_ai/claude-3-5-sonnet@20240620", messages=messages, max_tokens=100, client=client)
         print(f"response_2: {response_2}")
         call_args = mock_call.call_args
         print(f"call_args: {call_args}")
         call_2_kwargs = mock_call.call_args.kwargs
         call_2_kwargs["url"] = call_args[0][0]
-
+    
     """
     Compare Call 1 and Call 2
 
@@ -1590,15 +1578,9 @@ async def test_anthropic_message_via_anthropic_messages():
     """
     print(f"call_1_kwargs: {call_1_kwargs}")
     print(f"call_2_kwargs: {call_2_kwargs}")
-    assert (
-        call_1_kwargs["url"] == call_2_kwargs["url"]
-    ), f"Expected url to be the same, but got {call_1_kwargs['url']} and Expected {call_2_kwargs['url']}"
-    assert "Authorization".lower() in [
-        k.lower() for k in call_1_kwargs["headers"].keys()
-    ], f"Expected Authorization header to be present in call_1_kwargs, but got {call_1_kwargs['headers'].keys()}"
-    assert "content-type".lower() in [
-        k.lower() for k in call_1_kwargs["headers"].keys()
-    ], f"Expected Content-Type header to be present in call_1_kwargs, but got {call_1_kwargs['headers'].keys()}"
+    assert call_1_kwargs["url"] == call_2_kwargs["url"], f"Expected url to be the same, but got {call_1_kwargs['url']} and Expected {call_2_kwargs['url']}"
+    assert "Authorization".lower() in [k.lower() for k in call_1_kwargs["headers"].keys()], f"Expected Authorization header to be present in call_1_kwargs, but got {call_1_kwargs['headers'].keys()}"
+    assert "content-type".lower() in [k.lower() for k in call_1_kwargs["headers"].keys()], f"Expected Content-Type header to be present in call_1_kwargs, but got {call_1_kwargs['headers'].keys()}"
 
     ## validate request body
     print(f"call 1 kwargs keys: {call_1_kwargs.keys()}")
@@ -1606,10 +1588,7 @@ async def test_anthropic_message_via_anthropic_messages():
     print(f"call_1_kwargs['data']: {type(call_1_kwargs['data'])}")
     call_1_kwargs_data = json.loads(call_1_kwargs["data"])
     for k, v in call_2_kwargs["json"].items():
-        assert (
-            k in call_1_kwargs_data
-        ), f"Expected {k} to be present in call_1_kwargs['data'], but got {call_1_kwargs_data.keys()}"
-
+        assert k in call_1_kwargs_data, f"Expected {k} to be present in call_1_kwargs['data'], but got {call_1_kwargs_data.keys()}"
 
 @pytest.mark.parametrize(
     "model, vertex_location, supports_response_schema",
@@ -1922,6 +1901,7 @@ async def test_gemini_pro_function_calling_streaming(sync_mode):
         pass
     except litellm.RateLimitError as e:
         pass
+
 
 
 # asyncio.run(gemini_pro_async_function_calling())
@@ -3152,9 +3132,7 @@ async def test_vertexai_embedding_finetuned(respx_mock: MockRouter):
     """
     load_vertex_ai_credentials()
     litellm.set_verbose = True
-    litellm.disable_aiohttp_transport = (
-        True  # since this uses respx, we need to set use_aiohttp_transport to False
-    )
+    litellm.disable_aiohttp_transport = True # since this uses respx, we need to set use_aiohttp_transport to False
 
     # Test input
     input_text = ["good morning from litellm", "this is another item"]
@@ -3223,9 +3201,7 @@ async def test_vertexai_model_garden_model_completion(
 
     Using OpenAI compatible models from Vertex Model Garden
     """
-    litellm.disable_aiohttp_transport = (
-        True  # since this uses respx, we need to set use_aiohttp_transport to False
-    )
+    litellm.disable_aiohttp_transport = True # since this uses respx, we need to set use_aiohttp_transport to False
     litellm.module_level_aclient = httpx.AsyncClient()
     load_vertex_ai_credentials()
     litellm.set_verbose = True
@@ -3300,6 +3276,7 @@ async def test_vertexai_model_garden_model_completion(
     assert response.usage.completion_tokens == 109
     assert response.usage.prompt_tokens == 63
     assert response.usage.total_tokens == 172
+
 
 
 def vertex_ai_anthropic_thinking_mock_response(*args, **kwargs):
@@ -3560,9 +3537,12 @@ def test_gemini_tool_calling_working_demo():
         "messages": [
             {
                 "content": "\n    You are a helpful assistant who can help with questions on customers business or personal finances.\n    Use the results from the available tools to answer the question.\n    ",
-                "role": "system",
+                "role": "system"
             },
-            {"content": "Hello", "role": "user"},
+            {
+                "content": "Hello",
+                "role": "user"
+            }
         ],
         "max_completion_tokens": 1000,
         "temperature": 0.0,
@@ -3577,56 +3557,90 @@ def test_gemini_tool_calling_working_demo():
                             "state": {
                                 "properties": {
                                     "messages": {
-                                        "items": {"type": "object"},
-                                        "type": "array",
+                                        "items": {
+                                            "type": "object"
+                                        },
+                                        "type": "array"
                                     },
-                                    "conversation_id": {"type": "string"},
+                                    "conversation_id": {
+                                        "type": "string"
+                                    }
                                 },
-                                "required": ["messages", "conversation_id"],
-                                "type": "object",
+                                "required": [
+                                    "messages",
+                                    "conversation_id"
+                                ],
+                                "type": "object"
                             },
                             "config": {
                                 "description": "Configuration for a Runnable.",
                                 "properties": {
                                     "tags": {
-                                        "items": {"type": "string"},
-                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "type": "array"
                                     },
-                                    "metadata": {"type": "object"},
+                                    "metadata": {
+                                        "type": "object"
+                                    },
                                     "callbacks": {
                                         "anyOf": [
                                             {"type": "array"},
                                             {"type": "object"},
-                                            {"type": "null"},
+                                            {"type": "null"}
                                         ],
                                     },
-                                    "run_name": {"type": "string"},
-                                    "max_concurrency": {
-                                        "anyOf": [{"type": "integer"}, {"type": "null"}]
+                                    "run_name": {
+                                        "type": "string"
                                     },
-                                    "recursion_limit": {"type": "integer"},
-                                    "configurable": {"type": "object"},
-                                    "run_id": {
+                                    "max_concurrency": {
                                         "anyOf": [
-                                            {"format": "uuid", "type": "string"},
-                                            {"type": "null"},
+                                            {
+                                                "type": "integer"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
                                         ]
                                     },
+                                    "recursion_limit": {
+                                        "type": "integer"
+                                    },
+                                    "configurable": {
+                                        "type": "object"
+                                    },
+                                    "run_id": {
+                                        "anyOf": [
+                                            {
+                                                "format": "uuid",
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    }
                                 },
-                                "type": "object",
+                                "type": "object"
                             },
-                            "kwargs": {"default": None, "type": "object"},
+                            "kwargs": {
+                                "default": None,
+                                "type": "object"
+                            }
                         },
-                        "required": ["state", "config"],
-                        "type": "object",
-                    },
-                },
+                        "required": [
+                            "state",
+                            "config"
+                        ],
+                        "type": "object"
+                    }
+                }
             }
-        ],
+        ]
     }
     response = completion(model="vertex_ai/gemini-2.0-flash", **args)
     print(response)
-
 
 def test_gemini_tool_calling_not_working():
     load_vertex_ai_credentials()
@@ -3635,70 +3649,113 @@ def test_gemini_tool_calling_not_working():
         "messages": [
             {
                 "content": "\n    You are a helpful assistant who can help with questions on customers business or personal finances.\n    Use the results from the available tools to answer the question.\n    ",
-                "role": "system",
+                "role": "system"
             },
-            {"content": "Hello", "role": "user"},
+            {
+                "content": "Hello",
+                "role": "user"
+            }
         ],
         "max_completion_tokens": 1000,
         "temperature": 0.0,
         "tools": [
-            {
-                "type": "function",
-                "function": {
-                    "name": "test_agent",
-                    "description": "This tool helps find relevant help content",
-                    "parameters": {
-                        "properties": {
-                            "state": {
-                                "properties": {
-                                    "messages": {"items": {}, "type": "array"},
-                                    "conversation_id": {"type": "string"},
+        {
+            "type": "function",
+            "function": {
+                "name": "test_agent",
+                "description": "This tool helps find relevant help content",
+                "parameters": {
+                    "properties": {
+                        "state": {
+                            "properties": {
+                                "messages": {
+                                    "items": {},
+                                    "type": "array"
                                 },
-                                "required": ["messages", "conversation_id"],
-                                "type": "object",
+                                "conversation_id": {
+                                    "type": "string"
+                                }
                             },
-                            "config": {
-                                "description": "Configuration for a Runnable.",
-                                "properties": {
-                                    "tags": {
-                                        "items": {"type": "string"},
-                                        "type": "array",
-                                    },
-                                    "metadata": {"type": "object"},
-                                    "callbacks": {
-                                        "anyOf": [
-                                            {"items": {}, "type": "array"},
-                                            {},
-                                            {"type": "null"},
-                                        ]
-                                    },
-                                    "run_name": {"type": "string"},
-                                    "max_concurrency": {
-                                        "anyOf": [{"type": "integer"}, {"type": "null"}]
-                                    },
-                                    "recursion_limit": {"type": "integer"},
-                                    "configurable": {"type": "object"},
-                                    "run_id": {
-                                        "anyOf": [
-                                            {"format": "uuid", "type": "string"},
-                                            {"type": "null"},
-                                        ]
-                                    },
-                                },
-                                "type": "object",
-                            },
-                            "kwargs": {"default": None, "type": "object"},
+                            "required": [
+                                "messages",
+                                "conversation_id"
+                            ],
+                            "type": "object"
                         },
-                        "required": ["state", "config"],
-                        "type": "object",
+                        "config": {
+                            "description": "Configuration for a Runnable.",
+                            "properties": {
+                                "tags": {
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "type": "array"
+                                },
+                                "metadata": {
+                                    "type": "object"
+                                },
+                                "callbacks": {
+                                    "anyOf": [
+                                        {
+                                            "items": {},
+                                            "type": "array"
+                                        },
+                                        {},
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "run_name": {
+                                    "type": "string"
+                                },
+                                "max_concurrency": {
+                                    "anyOf": [
+                                        {
+                                            "type": "integer"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "recursion_limit": {
+                                    "type": "integer"
+                                },
+                                "configurable": {
+                                    "type": "object"
+                                },
+                                "run_id": {
+                                    "anyOf": [
+                                        {
+                                            "format": "uuid",
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "kwargs": {
+                            "default": None,
+                            "type": "object"
+                        }
                     },
-                },
+                    "required": [
+                        "state",
+                        "config"
+                    ],
+                    "type": "object"
+                }
             }
-        ],
+        }
+    ]
     }
     response = completion(model="vertex_ai/gemini-2.0-flash", **args)
     print(response)
-
 
 def test_vertex_ai_llama_tool_calling():
     os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
@@ -3706,33 +3763,38 @@ def test_vertex_ai_llama_tool_calling():
     load_vertex_ai_credentials()
     litellm._turn_on_debug()
     args = {
-        "model": "vertex_ai/meta/llama-4-maverick-17b-128e-instruct-maas",
-        "messages": [
-            {"role": "user", "content": "What is the weather in Boston, MA today?"}
-        ],
-        "tools": [
-            {
-                "type": "function",
-                "function": {
-                    "name": "get_weather",
-                    "description": "Get current temperature for a given location.",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "location": {
-                                "type": "string",
-                                "description": "City and country e.g. Bogotá, Colombia",
-                            }
-                        },
-                        "required": ["location"],
-                        "additionalProperties": False,
-                    },
-                },
-            }
-        ],
-        "vertex_location": "us-east5",
+    "model": "vertex_ai/meta/llama-4-maverick-17b-128e-instruct-maas",
+    "messages": [
+        {
+            "role": "user",
+            "content": "What is the weather in Boston, MA today?"
+        }
+    ],
+    "tools": [
+        {
+            "type": "function",
+					  "function": {
+							"name": "get_weather",
+							"description": "Get current temperature for a given location.",
+							"parameters": {
+									"type": "object",
+									"properties": {
+											"location": {
+													"type": "string",
+													"description": "City and country e.g. Bogotá, Colombia"
+											}
+									},
+									"required": [
+											"location"
+									],
+									"additionalProperties": False
+							}
+						}
+        }
+    ],
+    "vertex_location": "us-east5"
     }
-    try:
+    try: 
         response = completion(**args)
     except litellm.RateLimitError:
         pytest.skip("Rate limit error")
@@ -3750,6 +3812,7 @@ def test_vertex_schema_test():
     def tool_call(text: str | None) -> str:
         return text or "No text provided"
 
+
     tool = {
         "type": "function",
         "function": {
@@ -3760,20 +3823,17 @@ def test_vertex_schema_test():
                 "properties": {
                     "repo_path": {"title": "Repo Path", "type": "string"},
                     "branch_name": {"title": "Branch Name", "type": "string"},
-                    "base_branch": {
-                        "anyOf": [{"type": "string"}, {"type": "null"}],
-                        "default": None,
-                        "title": "Base Branch",
-                    },
+                    "base_branch": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": None, "title": "Base Branch"},
                 },
                 "required": ["repo_path", "branch_name"],
                 "title": "GitCreateBranch",
-            },
-        },
+            }
+        }
     }
 
+
     response = litellm.completion(
-        model="vertex_ai/gemini-2.5-flash",
+        model="vertex_ai/gemini-2.5-flash-preview-05-20",
         messages=[{"role": "user", "content": "call the tool"}],
         tools=[tool],
         tool_choice="required",
@@ -3782,10 +3842,11 @@ def test_vertex_schema_test():
     print(response)
 
 
+
+
 def test_vertex_ai_response_id():
     """Test that litellm preserves the response ID from Vertex AI's API for non-streaming responses"""
     from litellm.llms.custom_httpx.http_handler import HTTPHandler
-
     load_vertex_ai_credentials()
 
     client = HTTPHandler()
@@ -3835,7 +3896,6 @@ def test_vertex_ai_streaming_response_id():
     from litellm.llms.vertex_ai.gemini.vertex_and_google_ai_studio_gemini import (
         make_sync_call,
     )
-
     load_vertex_ai_credentials()
 
     client = HTTPHandler()
@@ -3888,7 +3948,7 @@ def test_vertex_ai_gemini_2_5_pro_streaming():
     load_vertex_ai_credentials()
     # litellm._turn_on_debug()
     response = completion(
-        model="vertex_ai/gemini-2.5-pro",
+        model="vertex_ai/gemini-2.5-pro-preview-06-05",
         messages=[{"role": "user", "content": "Hi!"}],
         vertex_location="global",
         stream=True,
@@ -3896,10 +3956,7 @@ def test_vertex_ai_gemini_2_5_pro_streaming():
     has_real_content = False
     for chunk in response:
         print(chunk)
-        if (
-            chunk.choices[0].delta.content is not None
-            and len(chunk.choices[0].delta.content) > 0
-        ):
+        if chunk.choices[0].delta.content is not None and len(chunk.choices[0].delta.content) > 0:
             has_real_content = True
     assert has_real_content
 
@@ -3912,9 +3969,12 @@ def test_vertex_ai_gemini_audio_ogg():
         messages=[
             {
                 "content": [
-                    {"text": "generate a transcript of the speech.", "type": "text"}
+                    {
+                        "text": "generate a transcript of the speech.",
+                        "type": "text"
+                    }
                 ],
-                "role": "user",
+                "role": "user"
             },
             {
                 "content": [
@@ -3922,64 +3982,16 @@ def test_vertex_ai_gemini_audio_ogg():
                         "file": {
                             "file_id": "https://upload.wikimedia.org/wikipedia/commons/5/5f/En-us-public.ogg"
                         },
-                        "type": "file",
+                        "type": "file"
                     }
                 ],
-                "role": "user",
-            },
+                "role": "user"
+            }
         ],
     )
     print(response)
 
 
-@pytest.mark.asyncio
-async def test_vertex_ai_deepseek():
-    load_vertex_ai_credentials()
-    litellm._turn_on_debug()
-    from litellm.llms.custom_httpx.http_handler import AsyncHTTPHandler
-
-    client = AsyncHTTPHandler()
-
-    with patch.object(client, "post", return_value=MagicMock()) as mock_post:
-        response = await acompletion(
-            model="vertex_ai/deepseek-ai/deepseek-r1-0528-maas",
-            messages=[{"role": "user", "content": "Hi!"}],
-            client=client,
-        )
-
-        mock_post.assert_called_once()
-        print(f"mock_post.call_args: {mock_post.call_args[0][0]}")
-        assert "v1beta1" not in mock_post.call_args[0][0]
-        assert "v1" in mock_post.call_args[0][0]
 
 
-def test_gemini_grounding_on_streaming():
-    from litellm import completion
 
-    load_vertex_ai_credentials()
-    # litellm._turn_on_debug()
-    args = {
-        "model": "vertex_ai/gemini-2.0-flash",
-        "messages": [
-            {
-                "role": "user",
-                "content": [
-                    {
-                        "type": "text",
-                        "text": "What is the weather like on San Francisco today ?",
-                    }
-                ],
-            }
-        ],
-        "stream": True,
-        "tools": [{"googleSearch": {}}],
-        "fallbacks": [],
-    }
-
-    result = completion(**args)
-    vertex_ai_grounding_metadata_shows_up = False
-    for chunk in result:
-        if hasattr(chunk, "vertex_ai_grounding_metadata"):
-            vertex_ai_grounding_metadata_shows_up = True
-        print(chunk)
-    assert vertex_ai_grounding_metadata_shows_up

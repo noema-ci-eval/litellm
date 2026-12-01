@@ -32,7 +32,7 @@ const KeyValueInput: React.FC<KeyValueInputProps> = ({ value = {}, onChange }) =
   return (
     <div>
       {pairs.map(([key, val], index) => (
-        <Space key={index} style={{ display: 'flex', marginBottom: 8 }} align="center">
+        <Space key={index} style={{ display: 'flex', marginBottom: 8 }} align="start">
           <TextInput
             placeholder="Header Name"
             value={key}
@@ -43,12 +43,7 @@ const KeyValueInput: React.FC<KeyValueInputProps> = ({ value = {}, onChange }) =
             value={val}
             onChange={(e) => handleChange(index, key, e.target.value)}
           />
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-            <MinusCircleOutlined 
-              onClick={() => handleRemove(index)} 
-              style={{ cursor: 'pointer' }}
-            />
-          </div>
+          <MinusCircleOutlined onClick={() => handleRemove(index)} />
         </Space>
       ))}
       <Button type="dashed" onClick={handleAdd} icon={<PlusOutlined />}>

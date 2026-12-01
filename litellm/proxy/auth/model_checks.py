@@ -37,6 +37,10 @@ def get_provider_models(
         provider_models = get_valid_models(
             custom_llm_provider=provider, litellm_params=litellm_params
         )
+        # provider_models = copy.deepcopy(litellm.models_by_provider[provider])
+        for idx, _model in enumerate(provider_models):
+            if provider not in _model:
+                provider_models[idx] = f"{provider}/{_model}"
         return provider_models
     return None
 
@@ -61,35 +65,6 @@ def _get_models_from_access_groups(
 
     all_models.extend(new_models)
     return all_models
-
-
-async def get_mcp_server_ids(
-    user_api_key_dict: UserAPIKeyAuth,
-) -> List[str]:
-    """
-    Returns the list of MCP server ids for a given key by querying the object_permission table
-    """
-    from litellm.proxy.proxy_server import prisma_client
-
-    if prisma_client is None:
-        return []
-
-
-    if user_api_key_dict.object_permission_id is None:
-        return []
-
-
-    # Make a direct SQL query to get just the mcp_servers
-    try:
-
-        result = await prisma_client.db.litellm_objectpermissiontable.find_unique(
-                where={"object_permission_id": user_api_key_dict.object_permission_id},
-        )
-        if result and result.mcp_servers:
-            return result.mcp_servers
-        return []
-    except Exception:
-        return []
 
 
 def get_key_models(
@@ -214,39 +189,26 @@ def get_known_models_from_wildcard(
     wildcard_model: str, litellm_params: Optional[LiteLLM_Params] = None
 ) -> List[str]:
     try:
-        wildcard_provider_prefix, wildcard_suffix = wildcard_model.split("/", 1)
+        provider, model = wildcard_model.split("/", 1)
     except ValueError:  # safely fail
         return []
-
-    if litellm_params is None:  # need litellm params to extract litellm model name
-        return []
-
-    try:
-        provider = litellm_params.model.split("/", 1)[0]
-    except ValueError:
-        provider = wildcard_provider_prefix
-
     # get all known provider models
     wildcard_models = get_provider_models(
         provider=provider, litellm_params=litellm_params
     )
     if wildcard_models is None:
         return []
-    if wildcard_suffix != "*":
-        model_prefix = wildcard_suffix.replace("*", "")
+    if model == "*":
+        return wildcard_models or []
+    else:
+        model_prefix = model.replace("*", "")
         filtered_wildcard_models = [
             wc_model
             for wc_model in wildcard_models
-            if wc_model.startswith(model_prefix)
+            if wc_model.split("/")[1].startswith(model_prefix)
         ]
-        wildcard_models = filtered_wildcard_models
 
-    suffix_appended_wildcard_models = []
-    for model in wildcard_models:
-        if not model.startswith(wildcard_provider_prefix):
-            model = f"{wildcard_provider_prefix}/{model}"
-        suffix_appended_wildcard_models.append(model)
-    return suffix_appended_wildcard_models or []
+        return filtered_wildcard_models
 
 
 def _get_wildcard_models(

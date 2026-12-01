@@ -2,7 +2,7 @@
 import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { modelHubCall } from "@/components/networking";
-import PublicModelHubPage from "@/components/public_model_hub";
+import ModelHub from "@/components/model_hub";
 
 export default function PublicModelHub() {
   const searchParams = useSearchParams()!;
@@ -20,6 +20,6 @@ export default function PublicModelHub() {
    *
    */
   return (
-    <PublicModelHubPage accessToken={accessToken} />
+    <ModelHub accessToken={accessToken} publicPage={true} premiumUser={false} />
   );
 }

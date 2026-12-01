@@ -172,7 +172,6 @@ class AnthropicMessagesDocumentParam(TypedDict, total=False):
 class AnthropicMessagesToolResultContent(TypedDict):
     type: Literal["text"]
     text: str
-    cache_control: Optional[Union[dict, ChatCompletionCachedContent]]
 
 
 class AnthropicMessagesToolResultParam(TypedDict, total=False):
@@ -295,23 +294,15 @@ class TextBlock(TypedDict):
     type: Literal["text"]
 
 
-class ContentBlockStartToolUse(TypedDict):
-    type: Literal["content_block_start"]
-    id: str
-    name: str
-    input: dict
-    content_block: ToolUseBlock
+class ContentBlockStart(TypedDict):
+    """
+    event: content_block_start
+    data: {"type":"content_block_start","index":1,"content_block":{"type":"tool_use","id":"toolu_01T1x1fJ34qAmk2tNTrN7Up6","name":"get_weather","input":{}}}
+    """
 
-
-class ContentBlockStartText(TypedDict):
-    type: Literal["content_block_start"]
+    type: str
     index: int
-    content_block: TextBlock
-
-
-ContentBlockContentBlockDict = Union[ToolUseBlock, TextBlock]
-
-ContentBlockStart = Union[ContentBlockStartToolUse, ContentBlockStartText]
+    content_block: Union[ToolUseBlock, TextBlock]
 
 
 class MessageDelta(TypedDict, total=False):

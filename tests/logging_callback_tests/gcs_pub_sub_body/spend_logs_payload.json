@@ -26,6 +26,5 @@
     "messages": "{}",
     "response": "{}",
     "proxy_server_request": "{}",
-    "status": "success",
-    "mcp_namespaced_tool_name": null
+    "status": "success"
 }

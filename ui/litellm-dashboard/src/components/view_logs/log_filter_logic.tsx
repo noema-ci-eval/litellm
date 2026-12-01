@@ -14,7 +14,6 @@ export const FILTER_KEYS = {
   REQUEST_ID: "Request ID",
   MODEL: "Model",
   USER_ID: "User ID",
-  END_USER: "End User",
   STATUS: "Status",
   KEY_ALIAS: "Key Alias",
 } as const;
@@ -49,7 +48,6 @@ export function useLogFilterLogic({
     [FILTER_KEYS.REQUEST_ID]: "",
     [FILTER_KEYS.MODEL]: "",
     [FILTER_KEYS.USER_ID]: "",
-    [FILTER_KEYS.END_USER]: "",
     [FILTER_KEYS.STATUS]: "",
     [FILTER_KEYS.KEY_ALIAS]: ""
   }), []);
@@ -79,7 +77,6 @@ export function useLogFilterLogic({
         page,
         pageSize,
         filters[FILTER_KEYS.USER_ID] || undefined,
-        filters[FILTER_KEYS.END_USER] || undefined,
         filters[FILTER_KEYS.STATUS] || undefined,
         filters[FILTER_KEYS.MODEL] || undefined
       );
@@ -152,12 +149,6 @@ export function useLogFilterLogic({
     if (filters[FILTER_KEYS.KEY_HASH]) {
       filteredData = filteredData.filter(
         log => log.api_key === filters[FILTER_KEYS.KEY_HASH]
-      );
-    }
-
-    if (filters[FILTER_KEYS.END_USER]) {
-      filteredData = filteredData.filter(
-        log => log.end_user === filters[FILTER_KEYS.END_USER]
       );
     }
     

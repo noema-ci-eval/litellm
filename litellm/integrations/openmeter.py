@@ -65,12 +65,9 @@ class OpenMeterLogger(CustomLogger):
                 "total_tokens": response_obj["usage"].get("total_tokens"),
             }
 
-        user_param = kwargs.get("user", None)  # end-user passed in via 'user' param
-        if user_param is None:
+        subject = (kwargs.get("user", None),)  # end-user passed in via 'user' param
+        if not subject:
             raise Exception("OpenMeter: user is required")
-        
-        # Ensure subject is always a string for OpenMeter API
-        subject = str(user_param)
 
         return {
             "specversion": "1.0",

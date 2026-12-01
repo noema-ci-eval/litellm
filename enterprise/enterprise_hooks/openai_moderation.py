@@ -5,21 +5,21 @@
 # +-------------------------------------------------------------+
 #  Thank you users! We ❤️ you! - Krrish & Ishaan
 
-import os
 import sys
+import os
 
 sys.path.insert(
     0, os.path.abspath("../..")
 )  # Adds the parent directory to the system path
-import sys
 from typing import Literal
-
-from fastapi import HTTPException
-
 import litellm
-from litellm._logging import verbose_proxy_logger
-from litellm.integrations.custom_logger import CustomLogger
+import sys
 from litellm.proxy._types import UserAPIKeyAuth
+from litellm.integrations.custom_logger import CustomLogger
+from fastapi import HTTPException
+from litellm._logging import verbose_proxy_logger
+
+litellm.set_verbose = True
 
 
 class _ENTERPRISE_OpenAI_Moderation(CustomLogger):

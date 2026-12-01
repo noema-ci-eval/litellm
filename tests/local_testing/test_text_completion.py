@@ -3971,12 +3971,11 @@ def test_completion_hf_prompt_array():
 # test_completion_hf_prompt_array()
 
 
-@pytest.mark.skip(reason="HF Inference API is unstable, this is now the 3rd time it's stopped working")
 def test_text_completion_stream():
     try:
         for _ in range(2):  # check if closed client used
             response = text_completion(
-                model="huggingface/deepseek-ai/DeepSeek-R1",
+                model="huggingface/mistralai/Mistral-7B-Instruct-v0.3",
                 prompt="good morning",
                 stream=True,
                 max_tokens=10,
